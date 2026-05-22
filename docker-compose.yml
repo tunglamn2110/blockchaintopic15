@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - DATABASE_PATH=/app/database/ridechain.db
+      - BLOCKCHAIN_NETWORK=${BLOCKCHAIN_NETWORK:-sepolia}
+      - CONTRACT_ADDRESS=${CONTRACT_ADDRESS}
+      - INFURA_API_KEY=${INFURA_API_KEY}
+    volumes:
+      - ./backend:/app
+      - db-data:/app/database
+    depends_on:
+      - blockchain
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3001
+      - VITE_CONTRACT_ADDRESS=${CONTRACT_ADDRESS}
+      - VITE_NETWORK_ID=${VITE_NETWORK_ID:-11155111}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  # Local Blockchain (Hardhat Node)
+  blockchain:
+    image: node:18-alpine
+    working_dir: /app
+    command: sh -c "npm install -g hardhat && hardhat node --hostname 0.0.0.0"
+    ports:
+      - "8545:8545"
+    volumes:
+      - ./contracts:/app
+    environment:
+      - HARDHAT_NETWORK=localhost
+
+volumes:
+  db-data:
