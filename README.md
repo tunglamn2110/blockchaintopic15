@@ -135,7 +135,6 @@ npm run dev
 ### 1. Cấu hình .env
 
 ```env
-SEPOLIA_RPC_URL=https://sepolia.infura.io/v3/YOUR_PROJECT_ID
 PRIVATE_KEY=YOUR_PRIVATE_KEY
 ETHERSCAN_API_KEY=YOUR_ETHERSCAN_KEY
 ```
@@ -144,7 +143,7 @@ ETHERSCAN_API_KEY=YOUR_ETHERSCAN_KEY
 
 ```bash
 cd contracts
-npm run deploy:sepolia
+npm run deploy:hardat localhost
 ```
 
 ### 3. Cập nhật Frontend .env
